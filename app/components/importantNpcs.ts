@@ -2,7 +2,7 @@ import type { SceneOneState } from "./levelOne/SceneOneTypes";
 
 export const cultHeadNpc = (scene: Phaser.Scene & SceneOneState) => {
   scene.cultHead = scene.physics.add
-    .sprite(320, 222, "cult-head-walk", 26)
+    .sprite(320, 240, "cult-head-walk", 26)
     .setCollideWorldBounds(true)
     .setImmovable(true);
   scene.cultHead

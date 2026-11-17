@@ -12,8 +12,10 @@ export interface CombatSceneState {
   playerAttack: boolean;
   attackVectorBase: Phaser.GameObjects.Graphics | undefined;
   attackVectorSpecial: Phaser.GameObjects.Graphics | undefined;
+  attackVectorMagick: Phaser.GameObjects.Graphics | undefined;
   attackVectorBaseText: Phaser.GameObjects.Text | undefined;
   attackVectorSpecialText: Phaser.GameObjects.Text | undefined;
+  attackVectorMagickText: Phaser.GameObjects.Text | undefined;
   qte: Phaser.GameObjects.Graphics | undefined;
   qteText: Phaser.GameObjects.Text | undefined;
   playerStats: PlayerStatsManager;
@@ -26,6 +28,7 @@ export interface CombatSceneState {
   parryText: Phaser.GameObjects.Text | undefined;
   sparklesPlayer?: Phaser.GameObjects.Particles.ParticleEmitter[];
   sparklesDefense?: Phaser.GameObjects.Particles.ParticleEmitter[];
+  fireball: Phaser.GameObjects.Sprite;
 }
 
 type HasAlpha =

@@ -4,7 +4,7 @@ import { zombieCombatAnimation } from "@/app/components/TB-combat/combatAnimatio
 
 export const baseZombie = () => ({
   enemyStats: {
-    health: 1,
+    health: 5,
     maxHealth: 20,
     magic: 5,
     maxMagic: 5,

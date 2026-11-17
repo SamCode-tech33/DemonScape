@@ -9,7 +9,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       floatRect: 33,
       floatText: 42,
       scene: "AlchTwins",
-      range: 56,
+      range: 48,
     },
     {
       name: "CultHead",
@@ -17,7 +17,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       floatRect: 33,
       floatText: 42,
       scene: "CultHead",
-      range: 56,
+      range: 48,
     },
     {
       name: "BoxGuy",
@@ -25,7 +25,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       floatRect: 33,
       floatText: 42,
       scene: "BoxGuy",
-      range: 56,
+      range: 48,
     },
     {
       name: "SaraOne",
@@ -33,7 +33,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       floatRect: 33,
       floatText: 42,
       scene: "SaraOne",
-      range: 56,
+      range: 48,
     },
     {
       name: "Ghost",
@@ -49,7 +49,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       floatRect: 40,
       floatText: 49,
       scene: "SkelMan",
-      range: 64,
+      range: 48,
     },
   ];
   let npcInRange: NpcInRange = null;
@@ -70,7 +70,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
     if (
       npc.sprite &&
       Math.abs(scene.player.x - npc.sprite.x) < npc.range &&
-      Math.abs(scene.player.y - npc.sprite.y) < npc.range
+      Math.abs(scene.player.y - npc.sprite.y - 12) < npc.range
     ) {
       npcInRange = npc;
       break; // stop after first match

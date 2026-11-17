@@ -51,6 +51,28 @@ export const playerCombatAnimation = (
     frameRate: 18,
     repeat: 0,
   });
+
+  // FIREBALL
+  scene.anims.create({
+    key: "fireball",
+    frames: scene.anims.generateFrameNumbers("fireball", {
+      start: 0,
+      end: 7,
+    }),
+    frameRate: 12,
+    repeat: -1,
+  });
+
+  //FIREBALL EXPLOSION
+  scene.anims.create({
+    key: "fireballExplosion",
+    frames: scene.anims.generateFrameNumbers("fireballExplosion", {
+      start: 0,
+      end: 11,
+    }),
+    frameRate: 12,
+    repeat: 0,
+  });
 };
 
 export const zombieCombatAnimation = (
