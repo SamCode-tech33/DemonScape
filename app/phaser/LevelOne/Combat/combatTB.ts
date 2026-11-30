@@ -1,13 +1,15 @@
 import { playerCombatAnimation } from "@/app/components/TB-combat/combatAnimationSettings";
 import {
   enemyTurn,
-  playerBaseAttack,
-  playerJumpAttack,
+  baseAttack,
+  jumpAttack,
+  flameAttack,
 } from "@/app/components/TB-combat/combatLogic";
 import type PlayerStatsManager from "@/app/state/PlayerStats";
 import type { CombatSceneState } from "@/app/components/TB-combat/combatSceneTypes";
 import { playerUI } from "@/app/components/TB-combat/combatUI";
 import type { EnemyType } from "@/app/components/enemies/enemyObjectType";
+import { preLoadedCombatAssets } from "@/app/components/TB-combat/preLoadedCombatAssets";
 
 interface InitType {
   enemy: EnemyType;
@@ -22,8 +24,10 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
   playerAttack: boolean = false;
   attackVectorBase: Phaser.GameObjects.Graphics | undefined;
   attackVectorSpecial: Phaser.GameObjects.Graphics | undefined;
+  attackVectorMagick: Phaser.GameObjects.Graphics | undefined;
   attackVectorBaseText: Phaser.GameObjects.Text | undefined;
   attackVectorSpecialText: Phaser.GameObjects.Text | undefined;
+  attackVectorMagickText: Phaser.GameObjects.Text | undefined;
   qte: Phaser.GameObjects.Graphics | undefined;
   qteText: Phaser.GameObjects.Text | undefined;
   playerStats!: PlayerStatsManager;
@@ -41,6 +45,7 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
   enemyMagicBar!: Phaser.GameObjects.Graphics;
   enemyHealthText!: Phaser.GameObjects.Text;
   enemyMagicText!: Phaser.GameObjects.Text;
+  fireball!: Phaser.GameObjects.Sprite;
 
   constructor() {
     super({ key: "CombatTB" });
@@ -65,6 +70,8 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
       frameWidth: 64,
       frameHeight: 64,
     });
+
+    preLoadedCombatAssets(this);
   }
 
   create() {
@@ -111,13 +118,23 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
 
     this.input.keyboard?.on("keydown-E", () => {
       if (this.playerTurn && !this.playerAttack) {
-        playerBaseAttack(this);
+        baseAttack(this);
       }
     });
 
     this.input.keyboard?.on("keydown-Q", () => {
       if (this.playerTurn && !this.playerAttack) {
-        playerJumpAttack(this);
+        jumpAttack(this);
+      }
+    });
+
+    this.input.keyboard?.on("keydown-W", () => {
+      if (this.playerTurn && !this.playerAttack && this.playerStats.magic > 4) {
+        this.playerStats.magic -= 5;
+        this.game.events.emit("updateHUD", {
+          player: this.playerStats,
+        });
+        flameAttack(this);
       }
     });
   }

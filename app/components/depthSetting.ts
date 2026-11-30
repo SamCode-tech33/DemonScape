@@ -139,6 +139,7 @@ export function setupDepthSorting(
       scene.alchTwin2,
       scene.sara,
       scene.ghost,
+      scene.ghostCompanion,
       scene.skel,
       scene.zom1,
       scene.zom2,
@@ -151,7 +152,11 @@ export function setupDepthSorting(
   };
 
   const sortNpc = (s: Sortable) => {
-    if (s.active) s.setDepth(feetY(s) + 16);
+    if (s.active && scene.alchEvent) {
+      s.setDepth(feetY(s));
+    } else if (s.active) {
+      s.setDepth(feetY(s) + 16);
+    }
   };
 
   return {

@@ -36,9 +36,7 @@ import type { CombatSceneState } from "./combatSceneTypes";
 // TWEEN AND ANIMATION HELPERS
 
 // PLAYER ATTACKS SECTION
-export const playerJumpAttack = async (
-  scene: Phaser.Scene & CombatSceneState,
-) => {
+export const jumpAttack = async (scene: Phaser.Scene & CombatSceneState) => {
   const { player, enemySprite } = scene;
   scene.playerAttack = true;
   playerUI(scene);
@@ -64,7 +62,7 @@ export const playerJumpAttack = async (
     });
 
     // 3. Attack animation with QTE running alongside it (not awaited)
-    const qteResult = openQteWindow(scene, 0, 100).then(async (hit) => {
+    const qteResult = openQteWindow(scene, 100, 300).then(async (hit) => {
       if (hit) {
         applyHit(scene);
       } else {
@@ -103,9 +101,7 @@ export const playerJumpAttack = async (
   }
 };
 
-export const playerBaseAttack = async (
-  scene: Phaser.Scene & CombatSceneState,
-) => {
+export const baseAttack = async (scene: Phaser.Scene & CombatSceneState) => {
   const { player, enemySprite } = scene;
   scene.playerAttack = true;
   playerUI(scene);
@@ -133,7 +129,6 @@ export const playerBaseAttack = async (
     await playAnim(player, "halfslash-right");
 
     // 3. Run back
-    await playAnim(player, "jump-off");
     await tweenTo(scene, {
       targets: player,
       x: 500,
@@ -143,6 +138,74 @@ export const playerBaseAttack = async (
     });
     await qteResult;
   } finally {
+    player.anims.stop();
+    player.anims.play("player-combat-idle-right");
+    scene.playerAttack = false;
+    qteUI(scene);
+    playerUI(scene);
+  }
+};
+
+export const flameAttack = async (scene: Phaser.Scene & CombatSceneState) => {
+  const { player, enemySprite } = scene;
+  scene.playerAttack = true;
+  playerUI(scene);
+  qteUI(scene);
+
+  let fireball: Phaser.GameObjects.Sprite | undefined;
+  let explosion: Phaser.GameObjects.Sprite | undefined;
+  let flight: Phaser.Tweens.Tween | undefined;
+  try {
+    await playAnim(player, "halfslash-right");
+    fireball = scene.add
+      .sprite(player.x + 180, player.y + 32, "fireball")
+      .setDepth(50000);
+
+    fireball?.anims.play("fireball");
+
+    const qteResult = openQteWindow(scene, 700, 900).then(async (hit) => {
+      if (hit) {
+        flight?.stop();
+        // biome-ignore lint: false positive
+        const { x, y } = fireball!;
+        fireball?.destroy();
+
+        applyHit(scene);
+        explosion = scene.add.sprite(x, y, "fireballExplosion").setDepth(50);
+        await playAnim(explosion, "fireballExplosion");
+      } else {
+        await Promise.all([
+          playAnim(enemySprite, "z-dodge"),
+          tweenTo(scene, {
+            targets: fireball,
+            x: enemySprite.x + 400,
+            y: enemySprite.y,
+            duration: 200,
+          }),
+        ]);
+        if (!enemySprite.active) return; // enemy destroyed or scene shut down
+        startAnim(enemySprite, "zombie-combat-idle-left");
+      }
+    });
+
+    await new Promise<void>((resolve) => {
+      flight = scene.tweens.add({
+        targets: fireball,
+        x: enemySprite.x,
+        y: enemySprite.y,
+        duration: 800,
+        onComplete: () => resolve(),
+      });
+      flight.once(Phaser.Tweens.Events.TWEEN_STOP, () => resolve());
+    });
+
+    await qteResult;
+  } finally {
+    flight?.stop();
+    explosion?.destroy();
+    fireball?.destroy();
+    fireball = undefined;
+    explosion = undefined;
     player.anims.stop();
     player.anims.play("player-combat-idle-right");
     scene.playerAttack = false;
@@ -167,4 +230,25 @@ export const enemyTurn = (scene: Phaser.Scene & CombatSceneState) => {
       },
     });
   }
+};
+
+export const playerAttacks = {
+  jump: {
+    active: true,
+    type: "str",
+    modifier: 1.5,
+    attack: jumpAttack,
+  },
+  base: {
+    active: true,
+    type: "str",
+    modifier: 1.0,
+    attack: baseAttack,
+  },
+  flame: {
+    active: false,
+    type: "int",
+    modifier: 1.2,
+    attack: flameAttack,
+  },
 };

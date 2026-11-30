@@ -103,12 +103,33 @@ export const showPlayerUI = (scene: Phaser.Scene & CombatSceneState) => {
     .setOrigin(0.5)
     .setDepth(51);
 
+  // === MAGICK (W) ===
+  scene.attackVectorMagick = scene.add
+    .graphics()
+    .fillStyle(0x000000, 0.5)
+    .lineStyle(3, 0xff0000, 1)
+    .fillRoundedRect(-64, -32, 128, 64, 32)
+    .strokeRoundedRect(-64, -32, 128, 64, 32)
+    .setDepth(50)
+    .setAlpha(0.3);
+
+  scene.attackVectorMagickText = scene.add
+    .text(0, 0, "W-Fireball", {
+      fontSize: "24px",
+      color: "#FF0000",
+    })
+    .setOrigin(0.5)
+    .setDepth(51);
+
   // === FINAL POSITIONS ===
   const baseX = cx - 200;
   const baseY = cy - 200;
 
   const specialX = cx + 200;
   const specialY = cy - 200;
+
+  const magickX = cx;
+  const magickY = cy - 250;
 
   // === POP OUT ===
   popOut(
@@ -144,10 +165,26 @@ export const showPlayerUI = (scene: Phaser.Scene & CombatSceneState) => {
     },
   );
 
+  popOut(
+    scene,
+    [scene.attackVectorMagick, scene.attackVectorMagickText],
+    cx,
+    cy,
+    magickX,
+    magickY,
+    100,
+    () => {
+      if (scene.attackVectorMagick && scene.attackVectorMagickText) {
+        floaty(scene, [scene.attackVectorMagick, scene.attackVectorMagickText]);
+      }
+    },
+  );
+
   // === SPARKLES ===
   scene.sparklesPlayer = [
     createSparkles(scene, baseX, baseY),
     createSparkles(scene, specialX, specialY),
+    createSparkles(scene, magickX, magickY),
   ];
 };
 
@@ -240,15 +277,19 @@ export const qteUI = (scene: Phaser.Scene & CombatSceneState) => {
 export const hidePlayerUI = (scene: Phaser.Scene & CombatSceneState) => {
   scene.attackVectorBase?.destroy();
   scene.attackVectorSpecial?.destroy();
+  scene.attackVectorMagick?.destroy();
   scene.attackVectorBaseText?.destroy();
   scene.attackVectorSpecialText?.destroy();
+  scene.attackVectorMagickText?.destroy();
   scene.sparklesPlayer?.forEach((s) => {
     s.destroy();
   });
   scene.attackVectorBase = undefined;
   scene.attackVectorSpecial = undefined;
+  scene.attackVectorMagick = undefined;
   scene.attackVectorBaseText = undefined;
   scene.attackVectorSpecialText = undefined;
+  scene.attackVectorMagickText = undefined;
 };
 
 export const hideTimerUI = (scene: Phaser.Scene & CombatSceneState) => {

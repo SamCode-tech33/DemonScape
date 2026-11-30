@@ -595,10 +595,10 @@ export default class Main extends Phaser.Scene implements SceneOneState {
           this.player.x,
           this.player.y,
           sprite.x,
-          sprite.y,
+          sprite.y - 8,
         );
 
-        if (dist < 32) {
+        if (dist < 48) {
           this.time.delayedCall(500, () => {
             this.zomNum = num;
             this.scene.pause("SceneOne");
@@ -714,16 +714,12 @@ export default class Main extends Phaser.Scene implements SceneOneState {
 
     // MOVEMENT AND NPC LOGIC
     playerMovement(this);
-    //depthSetting(this);
-    //updateFireDepth(this);
     pathingAlch2(this);
     this.depthSorter?.update();
-    //pottedPlantDepth(this);
 
     if (this.playerStats.suspicion >= 100) {
       this.playerStats.suspicion = this.playerStats.prevSus;
       this.time.delayedCall(1000, () => {
-        //cultHeadEvent(this);
         this.scene.pause("SceneOne");
         this.backgroundMusic.stop();
         this.scene.launch("CombatTB", {
