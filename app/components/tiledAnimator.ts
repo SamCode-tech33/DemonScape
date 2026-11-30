@@ -23,12 +23,13 @@ export function setupManualTileAnimations(
     { frames: number[]; durations: number[] }
   >();
 
-  Object.entries(tileData).forEach(([localId, data]: any) => {
-    if (!data.animation) return;
-
-    animationLookup.set(tileset.firstgid + Number(localId), {
-      frames: data.animation.map((f: any) => tileset.firstgid + f.tileid),
-      durations: data.animation.map((f: any) => f.duration),
+  map.tilesets.forEach((tileset) => {
+    Object.entries(tileset.tileData ?? {}).forEach(([localId, data]: any) => {
+      if (!data.animation) return;
+      animationLookup.set(tileset.firstgid + Number(localId), {
+        frames: data.animation.map((f: any) => tileset.firstgid + f.tileid),
+        durations: data.animation.map((f: any) => f.duration),
+      });
     });
   });
 

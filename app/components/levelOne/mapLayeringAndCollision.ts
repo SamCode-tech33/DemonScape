@@ -28,7 +28,7 @@ export const mapLayering = (scene: Phaser.Scene & SceneOneState) => {
   scene.fire1 = makeLayer("fire1");
   scene.fire2 = makeLayer("fire2");
   scene.fire3 = makeLayer("fire3");
-  scene.runes = makeLayer("runes").setDepth(20);
+  scene.runes = makeLayer("runes").setDepth(10000);
   scene.alchemy1 = makeLayer("alchemy1");
   scene.alchemy2 = makeLayer("alchemy2");
 
