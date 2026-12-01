@@ -1,4 +1,5 @@
 import type PlayerStatsManager from "@/app/state/PlayerStats";
+import InventoryRegistry from "../state/Inventory";
 
 export type WASDAndArrowKeys = {
   up: Phaser.Input.Keyboard.Key;
@@ -87,6 +88,7 @@ export interface ConvoSceneState {
 export interface SaveState {
   userId: string;
   slot: 1 | 2 | 3;
+  inventory: InventoryRegistry;
   scene: {
     alchSceneNum: number;
     saraOneSceneNum: number;

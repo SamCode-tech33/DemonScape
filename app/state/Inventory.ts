@@ -22,12 +22,20 @@ type QuestItem = string;
 
 interface ConsumableItem {
   name: string;
+  type: string;
+  texture: string;
   effect: (playerStats: PlayerStatsManager) => void;
+}
+
+interface Inventory {
+  equipment: EquipmentItem[];
+  questItems: QuestItem[];
+  consumables: ConsumableItem[];
 }
 
 // ---- Registry ----
 
-export default class InventoryRegistry {
+export default class InventoryRegistry implements Inventory {
   equipment: EquipmentItem[];
   questItems: QuestItem[];
   consumables: ConsumableItem[];
@@ -40,6 +48,14 @@ export default class InventoryRegistry {
     this.equipment = equipment;
     this.questItems = questItems;
     this.consumables = consumables;
+  }
+
+  static fromSave(savedInventory: Partial<Inventory> = {}): InventoryRegistry {
+    return new InventoryRegistry(
+      savedInventory.equipment ?? [],
+      savedInventory.questItems ?? [],
+      savedInventory.consumables ?? [],
+    );
   }
 
   // ---- Equipment ----

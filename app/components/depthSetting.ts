@@ -123,6 +123,8 @@ export function setupDepthSorting(
     { layer: scene.fire2, bias: 10, stack: "wall", animated: true },
     { layer: scene.fire3, bias: 10, stack: "wall", animated: true },
 
+    { layer: scene.runes, bias: 10, stack: "surface-items", animated: true },
+
     { layer: scene.alchemy1, bias: 0, animated: true },
     { layer: scene.alchemy2, bias: 0, animated: true },
     { layer: scene.floorObjectsLayer, bias: 0 },

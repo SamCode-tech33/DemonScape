@@ -1,3 +1,4 @@
+import InventoryRegistry from "../state/Inventory";
 import PlayerStatsManager from "../state/PlayerStats";
 
 export default class BootScene extends Phaser.Scene {
@@ -29,10 +30,15 @@ export default class BootScene extends Phaser.Scene {
         "playerStats",
         PlayerStatsManager.fromSave(save.playerStats),
       );
+      this.registry.set(
+        "inventory",
+        InventoryRegistry.fromSave(save.inventory),
+      );
     } else {
       this.registry.set("isNewGame", true);
       // fresh default stats for a new game
       this.registry.set("playerStats", new PlayerStatsManager());
+      this.registry.set("inventory", new InventoryRegistry());
     }
   }
 

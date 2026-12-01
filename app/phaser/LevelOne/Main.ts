@@ -74,6 +74,7 @@ import floatXP from "@/app/components/floatXP";
 import { baseZombie } from "@/app/components/enemies/zombie/baseZombie/enemy";
 import { bossZombie } from "@/app/components/enemies/zombie/bossZombie/enemy";
 import { cultHead } from "@/app/components/enemies/cultHead/enemy";
+import InventoryRegistry from "@/app/state/Inventory";
 export default class Main extends Phaser.Scene implements SceneOneState {
   public player!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   //layers
@@ -92,6 +93,11 @@ export default class Main extends Phaser.Scene implements SceneOneState {
   public runes!: Phaser.Tilemaps.TilemapLayer;
   public alchemy1!: Phaser.Tilemaps.TilemapLayer;
   public alchemy2!: Phaser.Tilemaps.TilemapLayer;
+
+  // registry properties
+
+  public playerStats!: PlayerStatsManager;
+  public inventory!: InventoryRegistry;
 
   public keys!: WASDAndArrowKeys;
   public spaceKey!: Phaser.Input.Keyboard.Key;
@@ -123,7 +129,6 @@ export default class Main extends Phaser.Scene implements SceneOneState {
   public approachBox!: Phaser.GameObjects.Graphics | undefined;
   public approachText!: Phaser.GameObjects.Text | undefined;
   public alchEvent: boolean = false;
-  public playerStats!: PlayerStatsManager;
   public zomNum: number = 0;
   public zomDeathCount: number = 0;
   public alchSceneNum: number = 1;
@@ -213,6 +218,8 @@ export default class Main extends Phaser.Scene implements SceneOneState {
       meta: {
         updatedAt: new Date(),
       },
+
+      inventory: this.registry.get("inventory") as InventoryRegistry,
     };
   }
 
@@ -224,6 +231,8 @@ export default class Main extends Phaser.Scene implements SceneOneState {
     this.lastDirection = save.player.lastDirection;
     this.playerStats = PlayerStatsManager.fromSave(save.player.stats);
     this.registry.set("playerStats", this.playerStats);
+    this.inventory = InventoryRegistry.fromSave(save.inventory);
+    this.registry.set("inventory", this.inventory);
     this.ghostFollow = save.player.ghostFollow;
 
     this.zomDeathCount = save.combat.zomDeathCount;
@@ -273,6 +282,7 @@ export default class Main extends Phaser.Scene implements SceneOneState {
     });
 
     this.playerStats = this.registry.get("playerStats") as PlayerStatsManager;
+    this.inventory = this.registry.get("inventory") as InventoryRegistry;
 
     // KEY SETTINGS
     keySettings(this);

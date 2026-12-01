@@ -1,9 +1,12 @@
 import type PlayerStatsManager from "@/app/state/PlayerStats";
+import type InventoryRegistry from "@/app/state/Inventory";
+import { fireScroll } from "@/app/data/consumables";
 
 export default class GamePause extends Phaser.Scene {
   public music!: Phaser.Sound.BaseSound;
   public playerStats!: PlayerStatsManager;
   public pauseMusic!: Phaser.Sound.BaseSound;
+  public inventory!: InventoryRegistry;
 
   constructor() {
     super({ key: "GamePause" });
@@ -20,6 +23,7 @@ export default class GamePause extends Phaser.Scene {
 
   create() {
     this.playerStats = this.registry.get("playerStats") as PlayerStatsManager;
+    this.inventory = this.registry.get("inventory") as InventoryRegistry;
 
     this.pauseMusic = this.sound.add("dark-logic", {
       loop: true,
@@ -142,11 +146,27 @@ export default class GamePause extends Phaser.Scene {
 
       switch (name) {
         case "Inventory":
-          page.add(
-            this.add.text(-menuWidth / 2 + 20, contentTop + 20, "Nothing", {
-              fontSize: "28px",
-              color: "#ffffff",
-            }),
+          if (!this.inventory.consumables.length) {
+            page.add(
+              this.add.text(-menuWidth / 2 + 20, contentTop + 20, "Nothing", {
+                fontSize: "28px",
+                color: "#ffffff",
+              }),
+            );
+          }
+          this.inventory.consumables.map((consumable: any, i: number) =>
+            page.add(
+              this.add.text(
+                -menuWidth / 2 + 100,
+                contentTop + i * 40 + 150,
+                consumable.name,
+                {
+                  fontFamily: "mostean",
+                  fontSize: "36px",
+                  color: "#ffffff",
+                },
+              ),
+            ),
           );
           break;
         case "Character":
