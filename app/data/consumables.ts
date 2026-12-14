@@ -1,6 +1,11 @@
-export const fireScroll = {
+import type { SceneOneState } from "../components/levelOne/SceneOneTypes";
+import type { ConsumableItem } from "../state/Inventory";
+
+export const fireScroll: ConsumableItem = {
   name: "Minor Fireball Scroll",
   type: "scroll",
   texture: "minor-fireball-scroll",
-  effect(this): void {},
+  effect(scene: Phaser.Scene & SceneOneState): void {
+    scene.playerAttacks.flame.active = true;
+  },
 };

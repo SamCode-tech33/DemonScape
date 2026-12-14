@@ -1,12 +1,17 @@
 import type PlayerStatsManager from "@/app/state/PlayerStats";
 import type InventoryRegistry from "@/app/state/Inventory";
-import { fireScroll } from "@/app/data/consumables";
+import type { PlayerAttacks } from "@/app/components/demonScapeTypes";
+import type { ConsumableItem } from "@/app/state/Inventory";
 
 export default class GamePause extends Phaser.Scene {
   public music!: Phaser.Sound.BaseSound;
   public playerStats!: PlayerStatsManager;
   public pauseMusic!: Phaser.Sound.BaseSound;
   public inventory!: InventoryRegistry;
+  public selectedConsumable!: any;
+  public slots!: any;
+  public highlight!: Phaser.GameObjects.Rectangle;
+  public playerAttacks!: PlayerAttacks;
 
   constructor() {
     super({ key: "GamePause" });
@@ -24,6 +29,7 @@ export default class GamePause extends Phaser.Scene {
   create() {
     this.playerStats = this.registry.get("playerStats") as PlayerStatsManager;
     this.inventory = this.registry.get("inventory") as InventoryRegistry;
+    this.playerAttacks = this.registry.get("playerAttacks") as PlayerAttacks;
 
     this.pauseMusic = this.sound.add("dark-logic", {
       loop: true,
@@ -114,6 +120,18 @@ export default class GamePause extends Phaser.Scene {
 
     const contentTop = tabTop + tabHeight;
 
+    const sizeX = 200;
+    const sizeY = 32;
+    const startX = -menuWidth / 2 + 48;
+    const startY = contentTop + 20 + 64 / 2;
+
+    this.highlight = this.add
+      .rectangle(0, 0, sizeX, sizeY)
+      .setStrokeStyle(4, 0xffffff)
+      .setFillStyle(0x000000, 0)
+      .setVisible(false)
+      .setOrigin(0, 0.5);
+
     tabs.forEach((tabInfo, index) => {
       const { name, key } = tabInfo;
 
@@ -145,30 +163,49 @@ export default class GamePause extends Phaser.Scene {
       page.visible = false;
 
       switch (name) {
-        case "Inventory":
-          if (!this.inventory.consumables.length) {
+        case "Inventory": {
+          const { consumables } = this.inventory;
+
+          if (!consumables.length) {
             page.add(
               this.add.text(-menuWidth / 2 + 20, contentTop + 20, "Nothing", {
                 fontSize: "28px",
                 color: "#ffffff",
               }),
             );
+            break;
           }
-          this.inventory.consumables.map((consumable: any, i: number) =>
-            page.add(
-              this.add.text(
-                -menuWidth / 2 + 100,
-                contentTop + i * 40 + 150,
-                consumable.name,
-                {
-                  fontFamily: "mostean",
-                  fontSize: "36px",
-                  color: "#ffffff",
-                },
-              ),
-            ),
-          );
+
+          consumables.forEach((consumable: ConsumableItem) => {
+            page.add(this.highlight);
+            const slot = this.add
+              .rectangle(startX, startY, sizeX, sizeY)
+              .setOrigin(0, 0.5)
+              .setInteractive({ useHandCursor: true });
+
+            const iconSize = 32;
+            const icon = this.add
+              .image(startX + 12, startY, consumable.texture)
+              .setDisplaySize(iconSize, iconSize);
+
+            // Name sits to the right of the icon
+            const label = this.add
+              .text(startX + 8 + iconSize + 6, startY, consumable.name, {
+                fontSize: "14px",
+              })
+              .setOrigin(0, 0.5);
+
+            slot.on("pointerdown", () => {
+              this.selectedConsumable = consumable;
+              this.highlight.setPosition(slot.x - 16, slot.y).setVisible(true);
+              page.bringToTop(this.highlight);
+            });
+
+            // so everything lives inside the menu container
+            page.add([slot, icon, label]);
+          });
           break;
+        }
         case "Character":
           page.add(
             this.add.text(
@@ -275,6 +312,10 @@ export default class GamePause extends Phaser.Scene {
       )[key];
       const keyObj = this.input.keyboard?.addKey(keyCode);
       keyObj?.on("down", () => switchMenu(name));
+    });
+
+    this.input.keyboard?.on("keydown-ENTER", () => {
+      this.selectedConsumable.effect(this);
     });
 
     const escKey = this.input.keyboard?.addKey(

@@ -45,6 +45,7 @@ import preLoadedAssets from "@/app/components/levelOne/preLoadedAssets";
 import type {
   WASDAndArrowKeys,
   SaveState,
+  PlayerAttacks,
 } from "@/app/components/demonScapeTypes";
 import keySettings from "@/app/components/keySettings";
 import { zombies } from "@/app/components/enemyNpcs";
@@ -75,6 +76,7 @@ import { baseZombie } from "@/app/components/enemies/zombie/baseZombie/enemy";
 import { bossZombie } from "@/app/components/enemies/zombie/bossZombie/enemy";
 import { cultHead } from "@/app/components/enemies/cultHead/enemy";
 import InventoryRegistry from "@/app/state/Inventory";
+import { fireScroll } from "@/app/data/consumables";
 export default class Main extends Phaser.Scene implements SceneOneState {
   public player!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   //layers
@@ -98,6 +100,7 @@ export default class Main extends Phaser.Scene implements SceneOneState {
 
   public playerStats!: PlayerStatsManager;
   public inventory!: InventoryRegistry;
+  public playerAttacks!: PlayerAttacks;
 
   public keys!: WASDAndArrowKeys;
   public spaceKey!: Phaser.Input.Keyboard.Key;
@@ -710,6 +713,7 @@ export default class Main extends Phaser.Scene implements SceneOneState {
     });
     this.depthSorter = setupDepthSorting(this, this.tileset);
     this.boxNpc.setDepth(this.boxNpc.y + 48);
+    this.inventory.consumables.push(fireScroll);
   }
 
   update(_time: number, delta: number) {

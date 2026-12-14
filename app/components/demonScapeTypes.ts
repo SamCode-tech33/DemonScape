@@ -1,5 +1,7 @@
 import type PlayerStatsManager from "@/app/state/PlayerStats";
-import InventoryRegistry from "../state/Inventory";
+import type InventoryRegistry from "../state/Inventory";
+import type { SceneOneState } from "./levelOne/SceneOneTypes";
+import type { CombatSceneState } from "./TB-combat/combatSceneTypes";
 
 export type WASDAndArrowKeys = {
   up: Phaser.Input.Keyboard.Key;
@@ -117,4 +119,34 @@ export interface SaveState {
   meta: {
     updatedAt: Date;
   };
+}
+
+// Shared stat/attack kinds
+export type AttackStatType = "str" | "int";
+
+export type AttackName = "jump" | "base" | "flame";
+
+// Signature of attack functions (jumpAttack, baseAttack, flameAttack).
+export type AttackFn = (
+  scene: Phaser.Scene & CombatSceneState,
+) => Promise<void>;
+
+export interface PlayerAttack {
+  active: boolean;
+  equipped: boolean;
+  type: AttackStatType;
+  modifier: number;
+  attack: AttackFn;
+}
+
+export type PlayerAttacks = Record<AttackName, PlayerAttack>;
+
+// Items
+export type ItemType = "scroll";
+
+export interface Consumable {
+  name: string;
+  type: ItemType;
+  texture: string;
+  effect(scene: Phaser.Scene & SceneOneState): void;
 }

@@ -231,24 +231,3 @@ export const enemyTurn = (scene: Phaser.Scene & CombatSceneState) => {
     });
   }
 };
-
-export const playerAttacks = {
-  jump: {
-    active: true,
-    type: "str",
-    modifier: 1.5,
-    attack: jumpAttack,
-  },
-  base: {
-    active: true,
-    type: "str",
-    modifier: 1.0,
-    attack: baseAttack,
-  },
-  flame: {
-    active: false,
-    type: "int",
-    modifier: 1.2,
-    attack: flameAttack,
-  },
-};
