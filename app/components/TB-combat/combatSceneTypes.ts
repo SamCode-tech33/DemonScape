@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type PlayerStatsManager from "@/app/state/PlayerStats";
 import type { EnemyType } from "../enemies/enemyObjectType";
+import type { PlayerAttacks } from "../demonScapeTypes";
 
 export interface CombatSceneState {
   music: Phaser.Sound.BaseSound;
@@ -18,7 +19,10 @@ export interface CombatSceneState {
   attackVectorMagickText: Phaser.GameObjects.Text | undefined;
   qte: Phaser.GameObjects.Graphics | undefined;
   qteText: Phaser.GameObjects.Text | undefined;
+
   playerStats: PlayerStatsManager;
+  playerAttacks: PlayerAttacks;
+
   timerValue: number;
   timerText: Phaser.GameObjects.Text | undefined;
   timerEvent: Phaser.Time.TimerEvent | undefined;

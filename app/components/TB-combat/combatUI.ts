@@ -67,60 +67,6 @@ export const showPlayerUI = (scene: Phaser.Scene & CombatSceneState) => {
   const cx = scene.player.x;
   const cy = scene.player.y;
 
-  // === BASE (Q) ===
-  scene.attackVectorBase = scene.add
-    .graphics()
-    .fillStyle(0x000000, 0.5)
-    .lineStyle(3, 0xff0000, 1)
-    .fillRoundedRect(-64, -32, 128, 64, 32)
-    .strokeRoundedRect(-64, -32, 128, 64, 32)
-    .setDepth(50)
-    .setAlpha(0.3);
-
-  scene.attackVectorBaseText = scene.add
-    .text(0, 0, "Q-Jump", {
-      fontSize: "24px",
-      color: "#FF0000",
-    })
-    .setOrigin(0.5)
-    .setDepth(51);
-
-  // === SPECIAL (E) ===
-  scene.attackVectorSpecial = scene.add
-    .graphics()
-    .fillStyle(0x000000, 0.5)
-    .lineStyle(3, 0xff0000, 1)
-    .fillRoundedRect(-64, -32, 128, 64, 32)
-    .strokeRoundedRect(-64, -32, 128, 64, 32)
-    .setDepth(50)
-    .setAlpha(0.3);
-
-  scene.attackVectorSpecialText = scene.add
-    .text(0, 0, "E-Punch", {
-      fontSize: "24px",
-      color: "#FF0000",
-    })
-    .setOrigin(0.5)
-    .setDepth(51);
-
-  // === MAGICK (W) ===
-  scene.attackVectorMagick = scene.add
-    .graphics()
-    .fillStyle(0x000000, 0.5)
-    .lineStyle(3, 0xff0000, 1)
-    .fillRoundedRect(-64, -32, 128, 64, 32)
-    .strokeRoundedRect(-64, -32, 128, 64, 32)
-    .setDepth(50)
-    .setAlpha(0.3);
-
-  scene.attackVectorMagickText = scene.add
-    .text(0, 0, "W-Fireball", {
-      fontSize: "24px",
-      color: "#FF0000",
-    })
-    .setOrigin(0.5)
-    .setDepth(51);
-
   // === FINAL POSITIONS ===
   const baseX = cx - 200;
   const baseY = cy - 200;
@@ -131,65 +77,124 @@ export const showPlayerUI = (scene: Phaser.Scene & CombatSceneState) => {
   const magickX = cx;
   const magickY = cy - 250;
 
-  // === POP OUT ===
-  popOut(
-    scene,
-    [scene.attackVectorBase, scene.attackVectorBaseText],
-    cx,
-    cy,
-    baseX,
-    baseY,
-    100,
-    () => {
-      if (scene.attackVectorBase && scene.attackVectorBaseText) {
-        floaty(scene, [scene.attackVectorBase, scene.attackVectorBaseText]);
-      }
-    },
-  );
+  scene.sparklesPlayer = [];
 
-  popOut(
-    scene,
-    [scene.attackVectorSpecial, scene.attackVectorSpecialText],
-    cx,
-    cy,
-    specialX,
-    specialY,
-    100,
-    () => {
-      if (scene.attackVectorSpecial && scene.attackVectorSpecialText) {
-        floaty(scene, [
-          scene.attackVectorSpecial,
-          scene.attackVectorSpecialText,
-        ]);
-      }
-    },
-  );
+  // === BASE (Q) ===
+  if (scene.playerAttacks.jump.active) {
+    scene.attackVectorBase = scene.add
+      .graphics()
+      .fillStyle(0x000000, 0.5)
+      .lineStyle(3, 0xff0000, 1)
+      .fillRoundedRect(-64, -32, 128, 64, 32)
+      .strokeRoundedRect(-64, -32, 128, 64, 32)
+      .setDepth(50)
+      .setAlpha(0.3);
 
-  popOut(
-    scene,
-    [scene.attackVectorMagick, scene.attackVectorMagickText],
-    cx,
-    cy,
-    magickX,
-    magickY,
-    100,
-    () => {
-      if (scene.attackVectorMagick && scene.attackVectorMagickText) {
-        floaty(scene, [scene.attackVectorMagick, scene.attackVectorMagickText]);
-      }
-    },
-  );
+    scene.attackVectorBaseText = scene.add
+      .text(0, 0, "Q-Jump", {
+        fontSize: "24px",
+        color: "#FF0000",
+      })
+      .setOrigin(0.5)
+      .setDepth(51);
 
-  // === SPARKLES ===
-  scene.sparklesPlayer = [
-    createSparkles(scene, baseX, baseY),
-    createSparkles(scene, specialX, specialY),
-    createSparkles(scene, magickX, magickY),
-  ];
+    popOut(
+      scene,
+      [scene.attackVectorBase, scene.attackVectorBaseText],
+      cx,
+      cy,
+      baseX,
+      baseY,
+      100,
+      () => {
+        if (scene.attackVectorBase && scene.attackVectorBaseText) {
+          floaty(scene, [scene.attackVectorBase, scene.attackVectorBaseText]);
+        }
+      },
+    );
+    scene.sparklesPlayer.push(createSparkles(scene, baseX, baseY));
+  }
+
+  // === SPECIAL (E) ===
+  if (scene.playerAttacks.base.active) {
+    scene.attackVectorSpecial = scene.add
+      .graphics()
+      .fillStyle(0x000000, 0.5)
+      .lineStyle(3, 0xff0000, 1)
+      .fillRoundedRect(-64, -32, 128, 64, 32)
+      .strokeRoundedRect(-64, -32, 128, 64, 32)
+      .setDepth(50)
+      .setAlpha(0.3);
+
+    scene.attackVectorSpecialText = scene.add
+      .text(0, 0, "E-Punch", {
+        fontSize: "24px",
+        color: "#FF0000",
+      })
+      .setOrigin(0.5)
+      .setDepth(51);
+
+    popOut(
+      scene,
+      [scene.attackVectorSpecial, scene.attackVectorSpecialText],
+      cx,
+      cy,
+      specialX,
+      specialY,
+      100,
+      () => {
+        if (scene.attackVectorSpecial && scene.attackVectorSpecialText) {
+          floaty(scene, [
+            scene.attackVectorSpecial,
+            scene.attackVectorSpecialText,
+          ]);
+        }
+      },
+    );
+    scene.sparklesPlayer.push(createSparkles(scene, specialX, specialY));
+  }
+
+  // === MAGICK (W) ===
+  if (scene.playerAttacks.flame.active) {
+    scene.attackVectorMagick = scene.add
+      .graphics()
+      .fillStyle(0x000000, 0.5)
+      .lineStyle(3, 0xff0000, 1)
+      .fillRoundedRect(-64, -32, 128, 64, 32)
+      .strokeRoundedRect(-64, -32, 128, 64, 32)
+      .setDepth(50)
+      .setAlpha(0.3);
+
+    scene.attackVectorMagickText = scene.add
+      .text(0, 0, "W-Fireball", {
+        fontSize: "24px",
+        color: "#FF0000",
+      })
+      .setOrigin(0.5)
+      .setDepth(51);
+    popOut(
+      scene,
+      [scene.attackVectorMagick, scene.attackVectorMagickText],
+      cx,
+      cy,
+      magickX,
+      magickY,
+      100,
+      () => {
+        if (scene.attackVectorMagick && scene.attackVectorMagickText) {
+          floaty(scene, [
+            scene.attackVectorMagick,
+            scene.attackVectorMagickText,
+          ]);
+        }
+      },
+    );
+    scene.sparklesPlayer.push(createSparkles(scene, magickX, magickY));
+  }
 };
 
 export const timerUI = (scene: Phaser.Scene & CombatSceneState) => {
-  scene.timerValue = 12.0; // seconds with milliseconds
+  scene.timerValue = 9.0; // seconds with milliseconds
   scene.timerText = scene.add
     .text(
       scene.player.x,
