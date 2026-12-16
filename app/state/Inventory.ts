@@ -1,5 +1,5 @@
 import type { PlayerAttacks } from "../components/demonScapeTypes";
-import { SceneOneState } from "../components/levelOne/SceneOneTypes";
+import type GamePause from "../phaser/LevelOne/GamePause";
 import type PlayerStatsManager from "./PlayerStats";
 
 // ---- Equipment ----
@@ -32,7 +32,7 @@ export interface ConsumableItem {
   name: string;
   type: string;
   texture: string;
-  effect: (scene: Phaser.Scene & SceneOneState) => void;
+  effect: (scene: Phaser.Scene & GamePause) => void;
 }
 
 interface Inventory {

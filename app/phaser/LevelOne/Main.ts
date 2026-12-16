@@ -76,7 +76,6 @@ import { baseZombie } from "@/app/components/enemies/zombie/baseZombie/enemy";
 import { bossZombie } from "@/app/components/enemies/zombie/bossZombie/enemy";
 import { cultHead } from "@/app/components/enemies/cultHead/enemy";
 import InventoryRegistry from "@/app/state/Inventory";
-import { fireScroll } from "@/app/data/consumables";
 export default class Main extends Phaser.Scene implements SceneOneState {
   public player!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   //layers
@@ -713,7 +712,6 @@ export default class Main extends Phaser.Scene implements SceneOneState {
     });
     this.depthSorter = setupDepthSorting(this, this.tileset);
     this.boxNpc.setDepth(this.boxNpc.y + 48);
-    this.inventory.consumables.push(fireScroll);
   }
 
   update(_time: number, delta: number) {

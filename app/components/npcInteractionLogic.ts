@@ -7,7 +7,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "AlchTwins",
       sprite: scene.alchTwin,
       floatRect: 33,
-      floatText: 42,
+      floatText: 45.5,
       scene: "AlchTwins",
       range: 48,
     },
@@ -15,7 +15,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "CultHead",
       sprite: scene.cultHead,
       floatRect: 33,
-      floatText: 42,
+      floatText: 45.5,
       scene: "CultHead",
       range: 48,
     },
@@ -23,7 +23,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "BoxGuy",
       sprite: scene.boxNpc,
       floatRect: 33,
-      floatText: 42,
+      floatText: 45.5,
       scene: "BoxGuy",
       range: 48,
     },
@@ -31,7 +31,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "SaraOne",
       sprite: scene.sara,
       floatRect: 33,
-      floatText: 42,
+      floatText: 45.5,
       scene: "SaraOne",
       range: 48,
     },
@@ -39,7 +39,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "Ghost",
       sprite: scene.ghost,
       floatRect: 52,
-      floatText: 61,
+      floatText: 64.5,
       scene: "Ghost",
       range: 56,
     },
@@ -47,7 +47,7 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
       name: "SkelMan",
       sprite: scene.skel,
       floatRect: 40,
-      floatText: 49,
+      floatText: 52.5,
       scene: "SkelMan",
       range: 48,
     },
@@ -96,11 +96,13 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
             npcInRange.sprite.y - npcInRange.floatText,
             "E",
             {
-              fontSize: "18px",
+              fontSize: "24px",
               color: "#ffffff",
+              fontFamily: "mostean",
             },
           )
-          .setDepth(10000);
+          .setDepth(10000)
+          .setResolution(2);
       } else {
         scene.interactionKey = scene.add
           .text(
@@ -108,22 +110,25 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
             npcInRange.sprite.y - npcInRange.floatText,
             "E",
             {
-              fontSize: "18px",
+              fontSize: "24px",
               color: "#ffffff",
+              fontFamily: "mostean",
             },
           )
-          .setDepth(10000);
+          .setDepth(10000)
+          .setResolution(2);
         scene.noInteraction = scene.add
           .text(
             npcInRange.sprite.x,
             npcInRange.sprite.y - npcInRange.floatText,
             "/",
             {
-              fontSize: "18px",
+              fontSize: "24px",
               color: "#ff0000",
             },
           )
-          .setDepth(10000);
+          .setDepth(10000)
+          .setResolution(2);
       }
 
       scene.activeNpc = { name: npcInRange.name, scene: npcInRange.scene };
@@ -178,13 +183,13 @@ const npcInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
     }
     if (scene.interactionKey) {
       scene.interactionKey.setPosition(
-        npcInRange.sprite.x - 5.5,
+        npcInRange.sprite.x - 4.8,
         npcInRange.sprite.y - npcInRange.floatText,
       );
     }
     if (scene.noInteraction) {
       scene.noInteraction.setPosition(
-        npcInRange.sprite.x - 5.5,
+        npcInRange.sprite.x - 4,
         npcInRange.sprite.y - npcInRange.floatText,
       );
     }
