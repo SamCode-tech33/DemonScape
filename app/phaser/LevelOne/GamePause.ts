@@ -1,9 +1,22 @@
 import type PlayerStatsManager from "@/app/state/PlayerStats";
+import type InventoryRegistry from "@/app/state/Inventory";
+import type { PlayerAttacks } from "@/app/components/demonScapeTypes";
+import type { ConsumableItem } from "@/app/state/Inventory";
 
 export default class GamePause extends Phaser.Scene {
   public music!: Phaser.Sound.BaseSound;
   public playerStats!: PlayerStatsManager;
   public pauseMusic!: Phaser.Sound.BaseSound;
+  public inventory!: InventoryRegistry;
+  public selectedConsumable: ConsumableItem | undefined = undefined;
+  public selectedIndex!: number;
+  public highlight!: Phaser.GameObjects.Rectangle;
+
+  public playerAttacks!: PlayerAttacks;
+
+  public fireSpellLearned!: Phaser.GameObjects.Sprite;
+
+  public inventoryPage!: Phaser.GameObjects.Container;
 
   constructor() {
     super({ key: "GamePause" });
@@ -16,15 +29,24 @@ export default class GamePause extends Phaser.Scene {
     );
     this.load.image("character", "/assets/main-character1.png");
     this.load.audio("dark-logic", "/assets/music/dark-logic.mp3");
+    this.load.spritesheet(
+      "fire-spell-learned-effect",
+      "/assets/pause-menu/fire-spell-learned-effect.png",
+      { frameWidth: 512, frameHeight: 512, endFrame: 35 },
+    );
   }
 
   create() {
     this.playerStats = this.registry.get("playerStats") as PlayerStatsManager;
+    this.inventory = this.registry.get("inventory") as InventoryRegistry;
+    this.playerAttacks = this.registry.get("playerAttacks") as PlayerAttacks;
 
     this.pauseMusic = this.sound.add("dark-logic", {
       loop: true,
       volume: 1,
     });
+
+    console.log(this.inventory.consumables.length, this.inventory.consumables);
 
     this.pauseMusic.play();
 
@@ -105,10 +127,33 @@ export default class GamePause extends Phaser.Scene {
     characterImage.visible = false;
     menu.add(characterImage);
 
+    this.fireSpellLearned = this.add
+      .sprite(menuWidth / 4, tabHeight, "fire-spell-learned-effect")
+      .setOrigin(0.5, 0.5)
+      .setScale(1.5);
+    menu.add(this.fireSpellLearned);
+
+    this.anims.create({
+      key: "fire-spell-learn",
+      frames: this.anims.generateFrameNumbers("fire-spell-learned-effect", {
+        start: 0,
+        end: 35,
+      }),
+      frameRate: 18,
+      repeat: 0,
+    });
+
     // Tabs that should show the character on the right half of the box
     const tabsWithCharacter = new Set(["Inventory", "Character"]);
 
     const contentTop = tabTop + tabHeight;
+
+    this.highlight = this.add
+      .rectangle(0, 0, 252, 40)
+      .setStrokeStyle(4, 0xffffff)
+      .setFillStyle(0x000000, 0)
+      .setVisible(false)
+      .setOrigin(0, 0.5);
 
     tabs.forEach((tabInfo, index) => {
       const { name, key } = tabInfo;
@@ -141,14 +186,11 @@ export default class GamePause extends Phaser.Scene {
       page.visible = false;
 
       switch (name) {
-        case "Inventory":
-          page.add(
-            this.add.text(-menuWidth / 2 + 20, contentTop + 20, "Nothing", {
-              fontSize: "28px",
-              color: "#ffffff",
-            }),
-          );
+        case "Inventory": {
+          this.inventoryPage = page;
+          this.buildInventoryPage();
           break;
+        }
         case "Character":
           page.add(
             this.add.text(
@@ -191,7 +233,8 @@ export default class GamePause extends Phaser.Scene {
               contentTop + 20,
               `${this.playerStats.suspicion}% Suspicion`,
               {
-                fontSize: "28px",
+                fontFamily: "mostean",
+                fontSize: "48px",
                 color: "#ffffff",
               },
             ),
@@ -204,7 +247,8 @@ export default class GamePause extends Phaser.Scene {
               contentTop + 20,
               `93% World Corruption`,
               {
-                fontSize: "28px",
+                fontFamily: "mostean",
+                fontSize: "48px",
                 color: "#ffffff",
               },
             ),
@@ -213,7 +257,8 @@ export default class GamePause extends Phaser.Scene {
         case "Rebel Forces":
           page.add(
             this.add.text(-menuWidth / 2 + 20, contentTop + 20, `Scattered`, {
-              fontSize: "28px",
+              fontFamily: "mostean",
+              fontSize: "48px",
               color: "#ffffff",
             }),
           );
@@ -257,6 +302,10 @@ export default class GamePause extends Phaser.Scene {
       keyObj?.on("down", () => switchMenu(name));
     });
 
+    this.input.keyboard?.on("keydown-ENTER", () => {
+      this.consumeItem();
+    });
+
     const escKey = this.input.keyboard?.addKey(
       Phaser.Input.Keyboard.KeyCodes.ESC,
     );
@@ -274,5 +323,114 @@ export default class GamePause extends Phaser.Scene {
         },
       });
     });
+  }
+  private buildInventoryPage() {
+    const { consumables } = this.inventory;
+    const sizeX = 200;
+    const sizeY = 32;
+    const startX = -this.scale.width / 2 + 48;
+    const contentTop = -this.scale.height / 2 + 50;
+    const startY = contentTop + 20 + 64 / 2;
+
+    // keep the highlight alive: detach it before destroying the old children
+    this.inventoryPage.remove(this.highlight, false);
+    this.inventoryPage.removeAll(true); // true = destroy the old slots, icons and labels
+
+    if (!consumables.length) {
+      this.highlight.setVisible(false);
+      this.selectedConsumable = undefined; // adjust to your type
+      this.inventoryPage.add(
+        this.add.text(-this.scale.width / 2 + 20, contentTop + 20, "Nothing", {
+          fontFamily: "mostean",
+          fontSize: "48px",
+          color: "#ffffff",
+        }),
+      );
+      return;
+    }
+    const rowGap = 8;
+    const rowH = sizeY + rowGap;
+    this.inventoryPage.add(this.highlight);
+    this.selectedConsumable = consumables[0];
+    this.selectedIndex = 0;
+
+    consumables.forEach((consumable: ConsumableItem, i: number) => {
+      const y = startY + i * rowH;
+      const iconSize = 32;
+
+      this;
+
+      const slot = this.add
+        .rectangle(startX, y, sizeX, sizeY)
+        .setOrigin(0, 0.5)
+        .setInteractive({ useHandCursor: true });
+
+      const icon = this.add
+        .image(startX + 12, y, consumable.texture)
+        .setDisplaySize(iconSize, iconSize);
+
+      const label = this.add
+        .text(startX + 8 + iconSize + 6, y, consumable.name, {
+          fontSize: "24px",
+          fontFamily: "mostean",
+        })
+        .setOrigin(0, 0.5);
+
+      const useButton = this.add
+        .rectangle(startX + 204, y, iconSize, iconSize, 0xffd75e, 0.6)
+        .setOrigin(0, 0.5)
+        .setInteractive({ useHandCursor: true });
+
+      const useButtonLabel = this.add
+        .text(startX + 204 + useButton.width / 2, y, "Use", {
+          fontSize: "20px",
+          fontFamily: "mostean",
+          color: "red",
+        })
+        .setOrigin(0.5, 0.5);
+
+      useButton.on("pointerover", () => {
+        useButton.setFillStyle(0xffe58a, 0.85);
+      });
+
+      useButton.on("pointerout", () => {
+        useButton.setFillStyle(0xffd75e, 0.6);
+      });
+
+      slot.on("pointerdown", () => {
+        this.selectedConsumable = consumable;
+        this.selectedIndex = i;
+        this.highlight.setPosition(startX - 8, y).setVisible(true);
+        this.inventoryPage.bringToTop(this.highlight);
+      });
+
+      useButton.on("pointerdown", () => this.consumeItem());
+
+      this.inventoryPage.add([slot, icon, label, useButton, useButtonLabel]);
+    });
+    this.selectedIndex = Math.min(
+      this.selectedIndex ?? 0,
+      consumables.length - 1,
+    );
+    const newY = startY + this.selectedIndex * rowH;
+    this.highlight.setPosition(startX - 8, newY).setVisible(true);
+  }
+
+  private consumeItem() {
+    this.selectedConsumable?.effect(this);
+    this.inventory.consumables.splice(this.selectedIndex, 1);
+    if (
+      this.selectedConsumable?.type === "fire-scroll" &&
+      this.selectedConsumable
+    ) {
+      this.fireSpellLearned.anims.play("fire-spell-learn", true);
+    }
+    this.selectedConsumable = undefined;
+    console.log(
+      this.inventory.consumables.length,
+      this.inventory.consumables,
+      this.selectedConsumable,
+    );
+    this.buildInventoryPage();
   }
 }

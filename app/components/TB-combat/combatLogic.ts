@@ -214,7 +214,7 @@ export const flameAttack = async (scene: Phaser.Scene & CombatSceneState) => {
   }
 };
 
-export const enemyTurn = (scene: Phaser.Scene & CombatSceneState) => {
+export const enemyTurn = async (scene: Phaser.Scene & CombatSceneState) => {
   scene.playerTurn = false;
   hideTimerUI(scene);
   if (scene.playerAttack) {
@@ -222,33 +222,12 @@ export const enemyTurn = (scene: Phaser.Scene & CombatSceneState) => {
   } else {
     playerUI(scene);
     hideTimerUI(scene);
-    scene.enemy.baseAttack(scene);
+    await scene.enemy.baseAttack(scene);
     scene.time.addEvent({
-      delay: 12000,
+      delay: 14005,
       callback: () => {
         enemyTurn(scene);
       },
     });
   }
-};
-
-export const playerAttacks = {
-  jump: {
-    active: true,
-    type: "str",
-    modifier: 1.5,
-    attack: jumpAttack,
-  },
-  base: {
-    active: true,
-    type: "str",
-    modifier: 1.0,
-    attack: baseAttack,
-  },
-  flame: {
-    active: false,
-    type: "int",
-    modifier: 1.2,
-    attack: flameAttack,
-  },
 };

@@ -10,6 +10,11 @@ const preLoadedAssets = (scene: Phaser.Scene & SceneOneState) => {
 
   scene.load.scenePlugin("AnimatedTiles");
 
+  scene.load.image(
+    "minor-fireball-scroll",
+    "assets/scrolls/minor-fireball-scroll.png",
+  );
+
   scene.load.spritesheet(
     "torch",
     "assets/animated-objects/torches-animated.png",

@@ -1,6 +1,8 @@
+import { fireScroll } from "../data/consumables";
 import type { ItemInRange, ItemsInteraction } from "./demonScapeTypes";
 import type { SceneOneState } from "./levelOne/SceneOneTypes";
 import { skelComment2 } from "./levelOne/floatingDialogue";
+import { showItemReceived } from "./recievingItemAnim";
 
 const itemInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
   const items: ItemsInteraction = [
@@ -111,7 +113,10 @@ const itemInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
           )
           .setDepth(10000)
           .setOrigin(0.5, 0.5);
-      } else if (itemInRange.name === "chest") {
+      } else if (
+        itemInRange.name === "chest" &&
+        Number(scene.puzzleChest.frame.name) === 0
+      ) {
         scene.itemInteractionBox = scene.add
           .graphics()
           .fillStyle(0x000000, 0.6)
@@ -194,8 +199,13 @@ const itemInteractionLogic = (scene: Phaser.Scene & SceneOneState) => {
                 scene.skelPatrol.play(),
               );
             }
-          } else {
+          } else if (
+            Number(scene.puzzleChest.frame.name) === 0 &&
+            itemInRange.name === "chest"
+          ) {
             scene.puzzleChest.setFrame(1);
+            scene.inventory.consumables.push(fireScroll);
+            showItemReceived(scene, fireScroll.texture, fireScroll.name);
           }
         }
         clearInteraction();

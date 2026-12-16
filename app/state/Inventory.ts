@@ -1,3 +1,5 @@
+import type { PlayerAttacks } from "../components/demonScapeTypes";
+import type GamePause from "../phaser/LevelOne/GamePause";
 import type PlayerStatsManager from "./PlayerStats";
 
 // ---- Equipment ----
@@ -20,14 +22,28 @@ type QuestItem = string;
 // Each consumable is an object with a name and an effect function
 // that mutates the player's stats when used.
 
-interface ConsumableItem {
+export interface ConsumableContext {
+  playerStats: PlayerStatsManager;
+  playerAttacks: PlayerAttacks;
+  // add more as needed, e.g. inventory, enemy, ui
+}
+
+export interface ConsumableItem {
   name: string;
-  effect: (playerStats: PlayerStatsManager) => void;
+  type: string;
+  texture: string;
+  effect: (scene: Phaser.Scene & GamePause) => void;
+}
+
+interface Inventory {
+  equipment: EquipmentItem[];
+  questItems: QuestItem[];
+  consumables: ConsumableItem[];
 }
 
 // ---- Registry ----
 
-export default class InventoryRegistry {
+export default class InventoryRegistry implements Inventory {
   equipment: EquipmentItem[];
   questItems: QuestItem[];
   consumables: ConsumableItem[];
@@ -40,6 +56,14 @@ export default class InventoryRegistry {
     this.equipment = equipment;
     this.questItems = questItems;
     this.consumables = consumables;
+  }
+
+  static fromSave(savedInventory: Partial<Inventory> = {}): InventoryRegistry {
+    return new InventoryRegistry(
+      savedInventory.equipment ?? [],
+      savedInventory.questItems ?? [],
+      savedInventory.consumables ?? [],
+    );
   }
 
   // ---- Equipment ----
@@ -76,14 +100,5 @@ export default class InventoryRegistry {
 
   addConsumable(item: ConsumableItem): void {
     this.consumables.push(item);
-  }
-
-  useConsumable(name: string, playerStats: PlayerStatsManager): void {
-    const index = this.consumables.findIndex((item) => item.name === name);
-    if (index === -1) return;
-
-    const item = this.consumables[index];
-    item.effect(playerStats);
-    this.consumables.splice(index, 1); // remove after use
   }
 }

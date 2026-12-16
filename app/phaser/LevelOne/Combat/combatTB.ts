@@ -1,10 +1,5 @@
 import { playerCombatAnimation } from "@/app/components/TB-combat/combatAnimationSettings";
-import {
-  enemyTurn,
-  baseAttack,
-  jumpAttack,
-  flameAttack,
-} from "@/app/components/TB-combat/combatLogic";
+import { enemyTurn } from "@/app/components/TB-combat/combatLogic";
 import type PlayerStatsManager from "@/app/state/PlayerStats";
 import type { CombatSceneState } from "@/app/components/TB-combat/combatSceneTypes";
 import { playerUI } from "@/app/components/TB-combat/combatUI";
@@ -46,6 +41,7 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
   enemyHealthText!: Phaser.GameObjects.Text;
   enemyMagicText!: Phaser.GameObjects.Text;
   fireball!: Phaser.GameObjects.Sprite;
+  playerAttacks!: any;
 
   constructor() {
     super({ key: "CombatTB" });
@@ -76,6 +72,8 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
 
   create() {
     this.playerStats = this.registry.get("playerStats") as PlayerStatsManager;
+
+    this.playerAttacks = this.registry.get("playerAttacks") as any;
 
     this.scene.launch("HudScene");
     this.scene.launch("EnemyHudScene", { enemyStats: this.enemy.enemyStats });
@@ -118,23 +116,28 @@ export default class CombatTB extends Phaser.Scene implements CombatSceneState {
 
     this.input.keyboard?.on("keydown-E", () => {
       if (this.playerTurn && !this.playerAttack) {
-        baseAttack(this);
+        this.playerAttacks.base.attack(this);
       }
     });
 
     this.input.keyboard?.on("keydown-Q", () => {
       if (this.playerTurn && !this.playerAttack) {
-        jumpAttack(this);
+        this.playerAttacks.jump.attack(this);
       }
     });
 
     this.input.keyboard?.on("keydown-W", () => {
-      if (this.playerTurn && !this.playerAttack && this.playerStats.magic > 4) {
+      if (
+        this.playerTurn &&
+        !this.playerAttack &&
+        this.playerStats.magic > 4 &&
+        this.playerAttacks.flame.active
+      ) {
         this.playerStats.magic -= 5;
         this.game.events.emit("updateHUD", {
           player: this.playerStats,
         });
-        flameAttack(this);
+        this.playerAttacks.flame.attack(this);
       }
     });
   }

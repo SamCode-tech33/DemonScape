@@ -1,7 +1,8 @@
 import type Phaser from "phaser";
-import type { WASDAndArrowKeys } from "../demonScapeTypes";
+import type { PlayerAttacks, WASDAndArrowKeys } from "../demonScapeTypes";
 import type PlayerStatsManager from "@/app/state/PlayerStats";
-import { DepthSorter } from "../depthSetting";
+import type { DepthSorter } from "../depthSetting";
+import type InventoryRegistry from "@/app/state/Inventory";
 
 export interface SceneOneState {
   player: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
@@ -51,7 +52,11 @@ export interface SceneOneState {
   approachBox: Phaser.GameObjects.Graphics | undefined;
   approachText: Phaser.GameObjects.Text | undefined;
   alchEvent: boolean;
+
   playerStats: PlayerStatsManager;
+  inventory: InventoryRegistry;
+  playerAttacks: PlayerAttacks;
+
   zomNum: number;
   zomDeathCount: number;
   alchSceneNum: number;
