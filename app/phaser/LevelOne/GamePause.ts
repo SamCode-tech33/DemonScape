@@ -15,8 +15,13 @@ export default class GamePause extends Phaser.Scene {
   public playerAttacks!: PlayerAttacks;
 
   public fireSpellLearned!: Phaser.GameObjects.Sprite;
+  public earthAflame!: Phaser.GameObjects.Sprite;
 
   public inventoryPage!: Phaser.GameObjects.Container;
+  public charPage!: Phaser.GameObjects.Container;
+  public susPage!: Phaser.GameObjects.Container;
+  public worldPage!: Phaser.GameObjects.Container;
+  public rebelPage!: Phaser.GameObjects.Container;
 
   constructor() {
     super({ key: "GamePause" });
@@ -28,10 +33,18 @@ export default class GamePause extends Phaser.Scene {
       "/assets/pause-menu/pause-menu-background.png",
     );
     this.load.image("character", "/assets/main-character1.png");
+
     this.load.audio("dark-logic", "/assets/music/dark-logic.mp3");
+
     this.load.spritesheet(
       "fire-spell-learned-effect",
       "/assets/pause-menu/fire-spell-learned-effect.png",
+      { frameWidth: 512, frameHeight: 512, endFrame: 35 },
+    );
+
+    this.load.spritesheet(
+      "earth-aflame",
+      "/assets/pause-menu/earth-aflame.png",
       { frameWidth: 512, frameHeight: 512, endFrame: 35 },
     );
   }
@@ -57,10 +70,22 @@ export default class GamePause extends Phaser.Scene {
     background.displayWidth = this.scale.width;
     background.displayHeight = this.scale.height;
 
-    // Menu now covers the entire screen
+    // Tabs — each has a display name, a keyboard shortcut letter, and a page id
+    const tabs = [
+      { tabName: "Character", key: "C" },
+      { tabName: "Inventory", key: "I" },
+      { tabName: "Suspicion", key: "S" },
+      { tabName: "World Corruption", key: "W" },
+      { tabName: "Rebel Forces", key: "R" },
+    ];
+
+    const tabButtons: Phaser.GameObjects.Text[] = [];
+    const pages: Record<string, Phaser.GameObjects.Container> = {};
     const menuWidth = this.scale.width;
     const menuHeight = this.scale.height;
-
+    const tabHeight = 50;
+    const tabWidth = menuWidth / tabs.length;
+    const tabTop = -menuHeight / 2;
     const menu = this.add.container(
       this.scale.width / 2,
       this.scale.height / 2,
@@ -71,18 +96,6 @@ export default class GamePause extends Phaser.Scene {
 
     bg.fillStyle(0x444444, 0.65);
     bg.lineStyle(1, 0xcccccc, 0.3);
-
-    const charStatDisplay = [
-      `Health: ${this.playerStats.health} / ${this.playerStats.maxHealth}`,
-      `Mana: ${this.playerStats.magic} / ${this.playerStats.maxMagic}`,
-      `Experience: ${this.playerStats.experience} / ${this.playerStats.experienceGoal}`,
-      `Strength: ${this.playerStats.str}`,
-      `Intelligence: ${this.playerStats.int}`,
-      `Stamina: ${this.playerStats.sta}`,
-      `Wisdom: ${this.playerStats.wis}`,
-      `Agility: ${this.playerStats.agi}`,
-      `Hit: ${this.playerStats.hit}`,
-    ];
 
     bg.fillRoundedRect(
       -menuWidth / 2,
@@ -102,22 +115,6 @@ export default class GamePause extends Phaser.Scene {
 
     menu.add(bg);
 
-    // Tabs — each has a display name, a keyboard shortcut letter, and a page id
-    const tabs = [
-      { name: "Character", key: "C" },
-      { name: "Inventory", key: "I" },
-      { name: "Suspicion", key: "S" },
-      { name: "World Corruption", key: "W" },
-      { name: "Rebel Forces", key: "R" },
-    ];
-
-    const tabHeight = 50;
-    const tabWidth = menuWidth / tabs.length;
-    const tabTop = -menuHeight / 2;
-
-    const tabButtons: Phaser.GameObjects.Text[] = [];
-    const pages: Record<string, Phaser.GameObjects.Container> = {};
-
     // Character image lives inside the menu container so it can be shown/hidden
     // per-tab. It's positioned in the right half of the box.
     const characterImage = this.add
@@ -126,6 +123,22 @@ export default class GamePause extends Phaser.Scene {
       .setScale(0.75);
     characterImage.visible = false;
     menu.add(characterImage);
+
+    this.earthAflame = this.add
+      .sprite(0, 0, "earth-aflame")
+      .setOrigin(0.5, 0.5);
+    this.earthAflame.visible = false;
+    menu.add(this.earthAflame);
+
+    this.anims.create({
+      key: "earth-aflame",
+      frames: this.anims.generateFrameNumbers("earth-aflame", {
+        start: 0,
+        end: 35,
+      }),
+      frameRate: 9,
+      repeat: -1,
+    });
 
     this.fireSpellLearned = this.add
       .sprite(menuWidth / 4, tabHeight, "fire-spell-learned-effect")
@@ -146,7 +159,7 @@ export default class GamePause extends Phaser.Scene {
     // Tabs that should show the character on the right half of the box
     const tabsWithCharacter = new Set(["Inventory", "Character"]);
 
-    const contentTop = tabTop + tabHeight;
+    const tabsWithEarthAflame = new Set(["World Corruption"]);
 
     this.highlight = this.add
       .rectangle(0, 0, 252, 40)
@@ -156,12 +169,12 @@ export default class GamePause extends Phaser.Scene {
       .setOrigin(0, 0.5);
 
     tabs.forEach((tabInfo, index) => {
-      const { name, key } = tabInfo;
+      const { tabName, key } = tabInfo;
 
       const tabX = -menuWidth / 2 + index * tabWidth;
 
       const tab = this.add
-        .text(tabX, tabTop, `(${key}) ${name}`, {
+        .text(tabX, tabTop, `(${key}) ${tabName}`, {
           fontFamily: "mostean",
           fontSize: "32px",
           color: "gold",
@@ -185,92 +198,36 @@ export default class GamePause extends Phaser.Scene {
       const page = this.add.container(0, 0);
       page.visible = false;
 
-      switch (name) {
+      switch (tabName) {
+        case "Character":
+          this.charPage = page;
+          this.buildCharPage();
+          break;
         case "Inventory": {
           this.inventoryPage = page;
           this.buildInventoryPage();
           break;
         }
-        case "Character":
-          page.add(
-            this.add.text(
-              -menuWidth / 2 + 100,
-              contentTop + 20,
-              `Level: ${this.playerStats.level}`,
-              {
-                fontFamily: "mostean",
-                fontSize: "56px",
-                color: "#ffffff",
-              },
-            ),
-          );
-          charStatDisplay.map((stat: string, i: number) =>
-            page.add(
-              this.add.text(
-                -menuWidth / 2 + 100,
-                contentTop + i * 40 + 150,
-                stat,
-                {
-                  fontFamily: "mostean",
-                  fontSize: "36px",
-                  color: "#ffffff",
-                },
-              ),
-            ),
-          );
-          page.add(
-            this.add.text(-menuWidth / 2 + 800, contentTop + 20, `Equipment`, {
-              fontFamily: "mostean",
-              fontSize: "48px",
-              color: "#ffffff",
-            }),
-          );
-          break;
         case "Suspicion":
-          page.add(
-            this.add.text(
-              -menuWidth / 2 + 20,
-              contentTop + 20,
-              `${this.playerStats.suspicion}% Suspicion`,
-              {
-                fontFamily: "mostean",
-                fontSize: "48px",
-                color: "#ffffff",
-              },
-            ),
-          );
+          this.susPage = page;
+          this.buildSusPage();
           break;
         case "World Corruption":
-          page.add(
-            this.add.text(
-              -menuWidth / 2 + 20,
-              contentTop + 20,
-              `93% World Corruption`,
-              {
-                fontFamily: "mostean",
-                fontSize: "48px",
-                color: "#ffffff",
-              },
-            ),
-          );
+          this.worldPage = page;
+          this.buildWorldPage();
           break;
         case "Rebel Forces":
-          page.add(
-            this.add.text(-menuWidth / 2 + 20, contentTop + 20, `Scattered`, {
-              fontFamily: "mostean",
-              fontSize: "48px",
-              color: "#ffffff",
-            }),
-          );
+          this.rebelPage = page;
+          this.buildRebelPage();
           break;
         default:
           console.log("error in menu tab selection");
       }
 
-      pages[name] = page;
+      pages[tabName] = page;
       menu.add(page);
 
-      tab.on("pointerdown", () => switchMenu(name));
+      tab.on("pointerdown", () => switchMenu(tabName));
     });
 
     const switchMenu = (tabName: string) => {
@@ -289,21 +246,24 @@ export default class GamePause extends Phaser.Scene {
 
       // Character only shows in the right half of the box on these tabs
       characterImage.visible = tabsWithCharacter.has(tabName);
+      this.earthAflame.visible = tabsWithEarthAflame.has(tabName);
     };
 
     switchMenu("Character");
 
     // Keyboard shortcuts: I / C / S / W / R switch tabs directly
-    tabs.forEach(({ name, key }) => {
+    tabs.forEach(({ tabName, key }) => {
       const keyCode = (
         Phaser.Input.Keyboard.KeyCodes as Record<string, number>
       )[key];
       const keyObj = this.input.keyboard?.addKey(keyCode);
-      keyObj?.on("down", () => switchMenu(name));
+      keyObj?.on("down", () => switchMenu(tabName));
     });
 
     this.input.keyboard?.on("keydown-ENTER", () => {
-      this.consumeItem();
+      if (pages.Inventory.visible) {
+        this.consumeItem();
+      }
     });
 
     const escKey = this.input.keyboard?.addKey(
@@ -324,6 +284,56 @@ export default class GamePause extends Phaser.Scene {
       });
     });
   }
+
+  private buildCharPage() {
+    const contentTop = -this.scale.height / 2 + 50;
+    const charStatDisplay = [
+      `Health: ${this.playerStats.health} / ${this.playerStats.maxHealth}`,
+      `Mana: ${this.playerStats.magic} / ${this.playerStats.maxMagic}`,
+      `Experience: ${this.playerStats.experience} / ${this.playerStats.experienceGoal}`,
+      `Strength: ${this.playerStats.str}`,
+      `Intelligence: ${this.playerStats.int}`,
+      `Stamina: ${this.playerStats.sta}`,
+      `Wisdom: ${this.playerStats.wis}`,
+      `Agility: ${this.playerStats.agi}`,
+      `Hit: ${this.playerStats.hit}`,
+    ];
+
+    this.charPage.add(
+      this.add.text(
+        -this.scale.width / 2 + 100,
+        contentTop + 20,
+        `Level: ${this.playerStats.level}`,
+        {
+          fontFamily: "mostean",
+          fontSize: "56px",
+          color: "#ffffff",
+        },
+      ),
+    );
+    charStatDisplay.map((stat: string, i: number) =>
+      this.charPage.add(
+        this.add.text(
+          -this.scale.width / 2 + 100,
+          contentTop + i * 40 + 150,
+          stat,
+          {
+            fontFamily: "mostean",
+            fontSize: "36px",
+            color: "#ffffff",
+          },
+        ),
+      ),
+    );
+    this.charPage.add(
+      this.add.text(-this.scale.width / 2 + 800, contentTop + 20, `Equipment`, {
+        fontFamily: "mostean",
+        fontSize: "48px",
+        color: "#ffffff",
+      }),
+    );
+  }
+
   private buildInventoryPage() {
     const { consumables } = this.inventory;
     const sizeX = 200;
@@ -432,5 +442,49 @@ export default class GamePause extends Phaser.Scene {
       this.selectedConsumable,
     );
     this.buildInventoryPage();
+  }
+
+  private buildSusPage() {
+    const contentTop = -this.scale.height / 2 + 50;
+    this.susPage.add(
+      this.add.text(
+        -this.scale.width / 2 + 100,
+        contentTop + 20,
+        `${this.playerStats.suspicion}% Suspicion`,
+        {
+          fontFamily: "mostean",
+          fontSize: "56px",
+          color: "#ffffff",
+        },
+      ),
+    );
+  }
+
+  private buildWorldPage() {
+    const contentTop = -this.scale.height / 2 + 50;
+    this.earthAflame.anims.play("earth-aflame", true);
+    this.worldPage.add(
+      this.add.text(
+        -this.scale.width / 2 + 100,
+        contentTop + 20,
+        `93% World Corruption`,
+        {
+          fontFamily: "mostean",
+          fontSize: "56px",
+          color: "#ffffff",
+        },
+      ),
+    );
+  }
+
+  private buildRebelPage() {
+    const contentTop = -this.scale.height / 2 + 50;
+    this.rebelPage.add(
+      this.add.text(-this.scale.width / 2 + 100, contentTop + 20, `Scattered`, {
+        fontFamily: "mostean",
+        fontSize: "56px",
+        color: "#ffffff",
+      }),
+    );
   }
 }
